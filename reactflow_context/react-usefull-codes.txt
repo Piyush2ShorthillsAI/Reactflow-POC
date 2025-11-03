@@ -1,0 +1,1052 @@
+reactflow usefull codes
+The <Background /> component makes it convenient to render different types of backgrounds common in node-based UIs. It comes with three variants: lines, dots and cross.
+
+
+import { useState } from 'react';
+import { ReactFlow, Background, BackgroundVariant } from '@xyflow/react';
+ 
+export default function Flow() {
+  return (
+    <ReactFlow defaultNodes={[...]} defaultEdges={[...]}>
+      <Background color="#ccc" variant={BackgroundVariant.Dots} />
+    </ReactFlow>
+  );
+}
+
+<ControlButton />
+Source on GitHub 
+
+You can add buttons to the control panel by using the <ControlButton /> component and pass it as a child to the <Controls /> component.
+
+
+import { MagicWand } from '@radix-ui/react-icons'
+import { ReactFlow, Controls, ControlButton } from '@xyflow/react'
+ 
+export default function Flow() {
+  return (
+    <ReactFlow nodes={[...]} edges={[...]}>
+      <Controls>
+        <ControlButton onClick={() => alert('Something magical just happened. ✨')}>
+          <MagicWand />
+        </ControlButton>
+      </Controls>
+    </ReactFlow>
+  )
+}
+
+<BaseEdge />
+Source on GitHub 
+
+The <BaseEdge /> component gets used internally for all the edges. It can be used inside a custom edge and handles the invisible helper edge and the edge label for you.
+
+
+import { BaseEdge } from '@xyflow/react';
+ 
+export function CustomEdge({ sourceX, sourceY, targetX, targetY, ...props }) {
+  const [edgePath] = getStraightPath({
+    sourceX,
+    sourceY,
+    targetX,
+    targetY,
+  });
+ 
+  const { label, labelStyle, markerStart, markerEnd, interactionWidth } = props;
+ 
+  return (
+    <BaseEdge
+      path={edgePath}
+      label={label}
+      labelStyle={labelStyle}
+      markerEnd={markerEnd}
+      markerStart={markerStart}
+      interactionWidth={interactionWidth}
+    />
+  );
+}
+
+
+
+Annotation Node
+Preview
+Code
+BaseNode-annotation-node.tsx
+
+import { memo } from "react";
+ 
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeFooter,
+} from "@/registry/components/base-node";
+import { ArrowDownRight } from "lucide-react";
+ 
+export const AnnotationNodeDemo = memo(() => {
+  return (
+    <BaseNode className="border-none bg-transparent text-sm text-secondary-foreground hover:ring-0">
+      {/* Annotation Node Number */}
+      <div className="absolute -left-1 top-3 text-xs leading-snug">1.</div>
+      <BaseNodeContent className="pb-0 leading-snug">
+        Annotate your flows any way you'd like.
+      </BaseNodeContent>
+      <BaseNodeFooter className="items-end border-none p-0">
+        <ArrowDownRight size="12" />
+      </BaseNodeFooter>
+    </BaseNode>
+  );
+});
+ 
+export const BaseNodeDemo = memo(() => {
+  return (
+    <BaseNode>
+      <BaseNodeContent>
+        This is a base node that can be annotated.
+      </BaseNodeContent>
+    </BaseNode>
+  );
+});
+
+
+
+Action Bar Node
+Preview
+Code
+BaseNode-action-bar-node.tsx
+
+import { memo, useCallback } from "react";
+ 
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeHeader,
+  BaseNodeHeaderTitle,
+} from "@/registry/components/base-node";
+import { useNodeId, useReactFlow } from "@xyflow/react";
+import { EllipsisVertical, Rocket, Trash } from "lucide-react";
+ 
+export const ActionBarNodeDemo = memo(() => {
+  const id = useNodeId();
+  const { setNodes } = useReactFlow();
+ 
+  const handleDelete = useCallback(() => {
+    setNodes((prevNodes) => prevNodes.filter((node) => node.id !== id));
+  }, [id, setNodes]);
+ 
+  return (
+    <BaseNode>
+      <BaseNodeHeader className="border-b">
+        <Rocket className="size-4" />
+        <BaseNodeHeaderTitle>Node With Actions</BaseNodeHeaderTitle>
+ 
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button
+              variant="ghost"
+              className="nodrag p-1"
+              aria-label="Node Actions"
+              title="Node Actions"
+            >
+              <EllipsisVertical className="size-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuLabel>Node Actions</DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem onClick={handleDelete}>
+              Delete Node
+            </DropdownMenuItem>
+            <DropdownMenuItem>Action 1</DropdownMenuItem>
+            <DropdownMenuItem>Action 2</DropdownMenuItem>
+            <DropdownMenuItem>Action 3</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+ 
+        <Button
+          variant="ghost"
+          className="nodrag p-1"
+          onClick={handleDelete}
+          aria-label="Delete Node"
+          title="Delete Node"
+        >
+          <Trash className="size-4" />
+        </Button>
+      </BaseNodeHeader>
+      <BaseNodeContent>
+        <p>Add your content here.</p>
+      </BaseNodeContent>
+    </BaseNode>
+  );
+});
+
+
+
+
+Base Node
+A node wrapper with some basic styling used for creating a shared design among all nodes in your application. Similarly to shadcn ui’s card  the components file exports:
+
+The BaseNode main container,
+The BaseNodeHeader container where you would usually add actions and a BaseNodeHeaderTitle
+The BaseNodeContent container where you would add the main contents of the node.
+The BaseNodeFooter container where you may want to add extra information, or visible actions.
+In case you need to fine-tune how interactions like dragging and scrolling work with your custom components, React Flow provides several CSS utility classes
+
+You should use the nodrag React Flow utility class in interactive components of your node such as buttons, to disable dragging the node inside the flow when the user is interacting with buttons or sliders.
+
+
+Dependencies:
+@xyflow/react
+Installation
+CLI
+Manual
+Make sure to follow the prerequisites before installing the component.
+
+
+npx shadcn@latest add https://ui.reactflow.dev/base-node
+Usage
+1. Copy the component into your app
+
+import { memo } from "react";
+ 
+import { Button } from "@/components/ui/button";
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeFooter,
+  BaseNodeHeader,
+  BaseNodeHeaderTitle,
+} from "@/components/base-node";
+import { Rocket } from "lucide-react";
+ 
+export const BaseNodeFullDemo = memo(() => {
+  return (
+    <BaseNode className="w-96">
+      <BaseNodeHeader className="border-b">
+        <Rocket className="size-4" />
+        <BaseNodeHeaderTitle>Header</BaseNodeHeaderTitle>
+      </BaseNodeHeader>
+      <BaseNodeContent>
+        <h3 className="text-lg font-bold">Content</h3>
+        <p className="text-xs">
+          This is a full-featured node with a header, content, and footer. You
+          can customize it as needed.
+        </p>
+      </BaseNodeContent>
+      <BaseNodeFooter>
+        <h4 className="text-md self-start font-bold">Footer</h4>
+ 
+        <Button variant="outline" className="nodrag w-full">
+          Action 1
+        </Button>
+      </BaseNodeFooter>
+    </BaseNode>
+  );
+});
+ 
+BaseNodeFullDemo.displayName = "BaseNodeFullDemo";
+2. Connect the component with your React Flow application.
+
+import { Background, FitViewOptions, ReactFlow } from "@xyflow/react";
+ 
+import { BaseNodeFullDemo } from "./component-example";
+ 
+const nodeTypes = {
+  baseNodeFull: BaseNodeFullDemo,
+};
+ 
+const defaultNodes = [
+  {
+    id: "2",
+    position: { x: 200, y: 200 },
+    data: {},
+    type: "baseNodeFull",
+  },
+];
+ 
+const fitViewOptions: FitViewOptions = {
+  padding: "100px",
+};
+ 
+export default function App() {
+  return (
+    <div className="h-full w-full">
+      <ReactFlow
+        defaultNodes={defaultNodes}
+        nodeTypes={nodeTypes}
+        fitView
+        fitViewOptions={fitViewOptions}
+      >
+        <Background />
+      </ReactFlow>
+    </div>
+  );
+}
+
+
+Node Appendix
+A wrapper component for dynamically appending information to nodes in an absolutely positioned container.
+
+
+Dependencies:
+@xyflow/react
+Installation
+CLI
+Manual
+Make sure to follow the prerequisites before installing the component.
+
+
+npx shadcn@latest add https://ui.reactflow.dev/node-appendix
+Usage
+1. Copy the component into your app
+
+import { NodeAppendix } from "@/components/node-appendix";
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeHeader,
+  BaseNodeHeaderTitle,
+} from "../base-node";
+ 
+export const NodeAppendixDemo = () => {
+  return (
+    <BaseNode>
+      <NodeAppendix position="bottom" className="p-2">
+        Add custom content to the node appendix.
+      </NodeAppendix>
+      <BaseNodeHeader className="border-b">
+        <BaseNodeHeaderTitle>Custom Node</BaseNodeHeaderTitle>
+      </BaseNodeHeader>
+      <BaseNodeContent>
+        <p>Node Content goes here.</p>
+      </BaseNodeContent>
+    </BaseNode>
+  );
+};
+2. Connect the component with your React Flow application.
+
+import { Background, ReactFlow } from "@xyflow/react";
+ 
+import { NodeAppendixDemo } from "./component-example";
+ 
+const nodeTypes = {
+  appendixNode: NodeAppendixDemo,
+};
+ 
+const defaultNodes = [
+  {
+    id: "1",
+    position: { x: 200, y: 200 },
+    data: {},
+    type: "appendixNode",
+  },
+];
+ 
+export default function App() {
+  return (
+    <div className="h-full w-full">
+      <ReactFlow defaultNodes={defaultNodes} nodeTypes={nodeTypes} fitView>
+        <Background />
+      </ReactFlow>
+    </div>
+  );
+}
+
+
+
+Badge
+Preview
+Code
+NodeAppendix-badge.tsx
+
+import { Badge } from "@/components/ui/badge";
+import { BaseNode, BaseNodeContent } from "@/registry/components/base-node";
+import { NodeAppendix } from "@/registry/components/node-appendix";
+import { BadgeCheckIcon } from "lucide-react";
+ 
+export const NodeBadgeDemo = () => {
+  return (
+    <BaseNode>
+      <NodeAppendix position="top" className="border-none bg-transparent p-0">
+        <Badge
+          className="gap-1 self-end border-green-400 bg-background p-1 text-xs text-green-500"
+          variant="outline"
+        >
+          <BadgeCheckIcon className="size-4" />
+          I'm a node badge!
+        </Badge>
+      </NodeAppendix>
+      <BaseNodeContent>
+        NodeAppendix can be <br />
+        used to display a badge
+      </BaseNodeContent>
+    </BaseNode>
+  );
+
+
+Interactive
+Preview
+Code
+NodeAppendix-interactive.tsx
+
+import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  BaseNode,
+  BaseNodeContent,
+  BaseNodeHeader,
+  BaseNodeHeaderTitle,
+} from "@/registry/components/base-node";
+import { NodeAppendix } from "@/registry/components/node-appendix";
+import { useState } from "react";
+ 
+export const InteractiveAppendixDemo = () => {
+  const [visible, setVisible] = useState(false);
+ 
+  const [numberA, setNumberA] = useState(2);
+  const [numberB, setNumberB] = useState(2);
+ 
+  const sum = numberA + numberB;
+ 
+  const [appendixPosition, setAppendixPosition] = useState<
+    "top" | "bottom" | "left" | "right"
+  >("bottom");
+ 
+  return (
+    <BaseNode>
+      {visible && (
+        <NodeAppendix position={appendixPosition}>Result is {sum}</NodeAppendix>
+      )}
+      <BaseNodeHeader>
+        <BaseNodeHeaderTitle>Add two numbers</BaseNodeHeaderTitle>
+      </BaseNodeHeader>
+      <BaseNodeContent>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            value={numberA}
+            onChange={(e) => setNumberA(Number(e.target.value))}
+            className="w-16 rounded border p-1"
+          />
+          <input
+            type="number"
+            value={numberB}
+            onChange={(e) => setNumberB(Number(e.target.value))}
+            className="w-16 rounded border p-1"
+          />
+        </div>
+        <Button
+          aria-label="Show appendix"
+          onClick={() => setVisible((prev) => !prev)}
+          variant="outline"
+        >
+          {visible ? "Hide" : "Show"} results
+        </Button>
+        {/* Appendix Position Select */}
+        <Select
+          value={appendixPosition}
+          onValueChange={(v) =>
+            setAppendixPosition(v as "top" | "bottom" | "left" | "right")
+          }
+        >
+          <SelectTrigger>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="top">Top</SelectItem>
+            <SelectItem value="bottom">Bottom</SelectItem>
+            <SelectItem value="left">Left</SelectItem>
+            <SelectItem value="right">Right</SelectItem>
+          </SelectContent>
+        </Select>
+      </BaseNodeContent>
+    </BaseNode>
+  );
+};
+Last
+
+
+
+import React, { useState, useEffect, useCallback } from 'react';
+import {
+  ReactFlow,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  MiniMap,
+  Controls,
+} from '@xyflow/react';
+ 
+import '@xyflow/react/dist/style.css';
+ 
+import ColorSelectorNode from './ColorSelectorNode';
+ 
+const initBgColor = '#c9f1dd';
+ 
+const snapGrid = [20, 20];
+const nodeTypes = {
+  selectorNode: ColorSelectorNode,
+};
+ 
+const defaultViewport = { x: 0, y: 0, zoom: 1.5 };
+ 
+const CustomNodeFlow = () => {
+  const [nodes, setNodes, onNodesChange] = useNodesState([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [bgColor, setBgColor] = useState(initBgColor);
+ 
+  useEffect(() => {
+    const onChange = (event) => {
+      setNodes((nds) =>
+        nds.map((node) => {
+          if (node.id !== '2') {
+            return node;
+          }
+ 
+          const color = event.target.value;
+ 
+          setBgColor(color);
+ 
+          return {
+            ...node,
+            data: {
+              ...node.data,
+              color,
+            },
+          };
+        }),
+      );
+    };
+ 
+    setNodes([
+      {
+        id: '1',
+        type: 'input',
+        data: { label: 'An input node' },
+        position: { x: 0, y: 50 },
+        sourcePosition: 'right',
+      },
+      {
+        id: '2',
+        type: 'selectorNode',
+        data: { onChange: onChange, color: initBgColor },
+        position: { x: 300, y: 50 },
+      },
+      {
+        id: '3',
+        type: 'output',
+        data: { label: 'Output A' },
+        position: { x: 650, y: 25 },
+        targetPosition: 'left',
+      },
+      {
+        id: '4',
+        type: 'output',
+        data: { label: 'Output B' },
+        position: { x: 650, y: 100 },
+        targetPosition: 'left',
+      },
+    ]);
+ 
+    setEdges([
+      {
+        id: 'e1-2',
+        source: '1',
+        target: '2',
+        animated: true,
+      },
+      {
+        id: 'e2a-3',
+        source: '2',
+        target: '3',
+        animated: true,
+      },
+      {
+        id: 'e2b-4',
+        source: '2',
+        target: '4',
+        animated: true,
+      },
+    ]);
+  }, []);
+ 
+  const onConnect = useCallback(
+    (params) => setEdges((eds) => addEdge({ ...params, animated: true }, eds)),
+    [],
+  );
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      style={{ background: bgColor }}
+      nodeTypes={nodeTypes}
+      snapToGrid={true}
+      snapGrid={snapGrid}
+      defaultViewport={defaultViewport}
+      fitView
+      attributionPosition="bottom-left"
+    >
+      <MiniMap
+        nodeStrokeColor={(n) => {
+          if (n.type === 'input') return '#0041d0';
+          if (n.type === 'selectorNode') return bgColor;
+          if (n.type === 'output') return '#ff0072';
+        }}
+        nodeColor={(n) => {
+          if (n.type === 'selectorNode') return bgColor;
+          return '#fff';
+        }}
+      />
+      <Controls />
+    </ReactFlow>
+  );
+};
+ 
+export default CustomNodeFlow;
+
+
+colornode.jsx
+import React, { memo } from 'react';
+import { Handle, Position } from '@xyflow/react';
+ 
+export default memo(({ data, isConnectable }) => {
+  return (
+    <>
+      <Handle
+        type="target"
+        position={Position.Left}
+        onConnect={(params) => console.log('handle onConnect', params)}
+        isConnectable={isConnectable}
+      />
+      <div>
+        Custom Color Picker Node: <strong>{data.color}</strong>
+      </div>
+      <input
+        className="nodrag"
+        type="color"
+        onChange={data.onChange}
+        defaultValue={data.color}
+      />
+      <Handle
+        type="source"
+        position={Position.Right}
+        isConnectable={isConnectable}
+      />
+    </>
+  );
+});
+
+
+xy-theme.css
+/* xyflow theme files. Delete these to start from our base */
+ 
+.react-flow {
+  --xy-background-color: #f7f9fb;
+  /* Custom Variables */
+  --xy-theme-selected: #f57dbd;
+  --xy-theme-hover: #c5c5c5;
+  --xy-theme-edge-hover: black;
+  --xy-theme-color-focus: #e8e8e8;
+ 
+  /* Built-in Variables see https://reactflow.dev/learn/customization/theming */
+  --xy-node-border-default: 1px solid #ededed;
+ 
+  --xy-node-boxshadow-default:
+    0px 3.54px 4.55px 0px #00000005, 0px 3.54px 4.55px 0px #0000000d,
+    0px 0.51px 1.01px 0px #0000001a;
+ 
+  --xy-node-border-radius-default: 8px;
+ 
+  --xy-handle-background-color-default: #ffffff;
+  --xy-handle-border-color-default: #aaaaaa;
+ 
+  --xy-edge-label-color-default: #505050;
+}
+ 
+.react-flow.dark {
+  --xy-node-boxshadow-default:
+    0px 3.54px 4.55px 0px rgba(255, 255, 255, 0.05),
+    /* light shadow */ 0px 3.54px 4.55px 0px rgba(255, 255, 255, 0.13),
+    /* medium shadow */ 0px 0.51px 1.01px 0px rgba(255, 255, 255, 0.2); /* smallest shadow */
+  --xy-theme-color-focus: #535353;
+}
+ 
+/* Customizing Default Theming */
+ 
+.react-flow__node {
+  box-shadow: var(--xy-node-boxshadow-default);
+  border-radius: var(--xy-node-border-radius-default);
+  background-color: var(--xy-node-background-color-default);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10px;
+  font-size: 12px;
+  flex-direction: column;
+  border: var(--xy-node-border-default);
+  color: var(--xy-node-color, var(--xy-node-color-default));
+}
+ 
+.react-flow__node.selectable:focus {
+  box-shadow: 0px 0px 0px 4px var(--xy-theme-color-focus);
+  border-color: #d9d9d9;
+}
+ 
+.react-flow__node.selectable:focus:active {
+  box-shadow: var(--xy-node-boxshadow-default);
+}
+ 
+.react-flow__node.selectable:hover,
+.react-flow__node.draggable:hover {
+  border-color: var(--xy-theme-hover);
+}
+ 
+.react-flow__node.selectable.selected {
+  border-color: var(--xy-theme-selected);
+  box-shadow: var(--xy-node-boxshadow-default);
+}
+ 
+.react-flow__node-group {
+  background-color: rgba(207, 182, 255, 0.4);
+  border-color: #9e86ed;
+}
+ 
+.react-flow__edge.selectable:hover .react-flow__edge-path,
+.react-flow__edge.selectable.selected .react-flow__edge-path {
+  stroke: var(--xy-theme-edge-hover);
+}
+ 
+.react-flow__handle {
+  background-color: var(--xy-handle-background-color-default);
+}
+ 
+.react-flow__handle.connectionindicator:hover {
+  pointer-events: all;
+  border-color: var(--xy-theme-edge-hover);
+  background-color: white;
+}
+ 
+.react-flow__handle.connectionindicator:focus,
+.react-flow__handle.connectingfrom,
+.react-flow__handle.connectingto {
+  border-color: var(--xy-theme-edge-hover);
+}
+ 
+.react-flow__node-resizer {
+  border-radius: 0;
+  border: none;
+}
+ 
+.react-flow__resize-control.handle {
+  background-color: #ffffff;
+  border-color: #9e86ed;
+  border-radius: 0;
+  width: 5px;
+  height: 5px;
+}
+ 
+/* 
+  Custom Example CSS  - This CSS is to improve the example experience.
+  You can remove it if you want to use the default styles.
+ 
+  New Theme Classes:
+    .xy-theme__button   - Styles for buttons.
+    .xy-theme__input    - Styles for text inputs.
+    .xy-theme__checkbox - Styles for checkboxes.
+    .xy-theme__select   - Styles for dropdown selects.
+    .xy-theme__label    - Styles for labels.
+  
+  Use these classes to apply consistent theming across your components.
+*/
+ 
+:root {
+  --color-primary: #ff0073;
+  --color-background: #fefefe;
+  --color-hover-bg: #f6f6f6;
+  --color-disabled: #76797e;
+}
+ 
+.xy-theme__button-group {
+  display: flex;
+  align-items: center;
+ 
+  .xy-theme__button:first-child {
+    border-radius: 100px 0 0 100px;
+  }
+ 
+  .xy-theme__button:last-child {
+    border-radius: 0 100px 100px 0;
+    margin: 0;
+  }
+}
+ 
+/* Custom Button Styling */
+.xy-theme__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 100px;
+  border: 1px solid var(--color-primary);
+  background-color: var(--color-background);
+  color: var(--color-primary);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  box-shadow: var(--xy-node-boxshadow-default);
+  cursor: pointer;
+}
+ 
+.xy-theme__button.active {
+  background-color: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+ 
+.xy-theme__button.active:hover,
+.xy-theme__button.active:active {
+  background-color: var(--color-primary);
+  opacity: 0.9;
+}
+ 
+.xy-theme__button:hover {
+  background-color: var(--xy-controls-button-background-color-hover-default);
+}
+ 
+.xy-theme__button:active {
+  background-color: var(--color-hover-bg);
+}
+ 
+.xy-theme__button:disabled {
+  color: var(--color-disabled);
+  opacity: 0.8;
+  cursor: not-allowed;
+  border: 1px solid var(--color-disabled);
+}
+ 
+.xy-theme__button > span {
+  margin-right: 0.2rem;
+}
+ 
+/* Add gap between adjacent buttons */
+.xy-theme__button + .xy-theme__button {
+  margin-left: 0.3rem;
+}
+ 
+/* Example Input Styling */
+.xy-theme__input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 7px;
+  background-color: var(--color-background);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  font-size: 1rem;
+  color: inherit;
+}
+ 
+.xy-theme__input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(255, 0, 115, 0.3);
+}
+ 
+/* Specific Checkbox Styling */
+.xy-theme__checkbox {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: 7px;
+  border: 2px solid var(--color-primary);
+  background-color: var(--color-background);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  cursor: pointer;
+  display: inline-block;
+  vertical-align: middle;
+  margin-right: 0.5rem;
+}
+ 
+.xy-theme__checkbox:checked {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+ 
+.xy-theme__checkbox:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(255, 0, 115, 0.3);
+}
+ 
+/* Dropdown Styling */
+.xy-theme__select {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-primary);
+  border-radius: 50px;
+  background-color: var(--color-background);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+  font-size: 1rem;
+  color: inherit;
+  margin-right: 0.5rem;
+  box-shadow: var(--xy-node-boxshadow-default);
+}
+ 
+.xy-theme__select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 2px rgba(255, 0, 115, 0.3);
+}
+ 
+.xy-theme__label {
+  margin-top: 10px;
+  margin-bottom: 3px;
+  display: inline-block;
+}
+Last updated on October 1, 2025
+
+
+
+index.css
+@import url('./xy-theme.css');
+ 
+html,
+body {
+  margin: 0;
+  font-family: sans-serif;
+  box-sizing: border-box;
+}
+ 
+#app {
+  width: 100vw;
+  height: 100vh;
+}
+
+Base Style
+React Flow comes with a default style and a base style. This example shows how the base style looks. The base style is mandatory for every flow to work. You can find more information in the theming guide.
+
+import React, { useCallback } from 'react';
+import {
+  ReactFlow,
+  Background,
+  Controls,
+  MiniMap,
+  useNodesState,
+  useEdgesState,
+  addEdge,
+  Position,
+} from '@xyflow/react';
+
+import '@xyflow/react/dist/base.css';
+
+const nodeDefaults = {
+  sourcePosition: Position.Right,
+  targetPosition: Position.Left,
+};
+
+const initialNodes = [
+  {
+    id: '1',
+    position: { x: 0, y: 150 },
+    data: { label: 'base style 1' },
+    ...nodeDefaults,
+  },
+  {
+    id: '2',
+    position: { x: 250, y: 0 },
+    data: { label: 'base style 2' },
+    ...nodeDefaults,
+  },
+  {
+    id: '3',
+    position: { x: 250, y: 150 },
+    data: { label: 'base style 3' },
+    ...nodeDefaults,
+  },
+  {
+    id: '4',
+    position: { x: 250, y: 300 },
+    data: { label: 'base style 4' },
+    ...nodeDefaults,
+  },
+];
+
+const initialEdges = [
+  {
+    id: 'e1-2',
+    source: '1',
+    target: '2',
+  },
+  {
+    id: 'e1-3',
+    source: '1',
+    target: '3',
+  },
+  {
+    id: 'e1-4',
+    source: '1',
+    target: '4',
+  },
+];
+
+const Flow = () => {
+  const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
+
+  const onConnect = useCallback(
+    (params) => setEdges((els) => addEdge(params, els)),
+    [],
+  );
+
+  return (
+    <ReactFlow
+      nodes={nodes}
+      edges={edges}
+      onNodesChange={onNodesChange}
+      onEdgesChange={onEdgesChange}
+      onConnect={onConnect}
+      fitView
+    >
+      <Background />
+      <Controls />
+      <MiniMap />
+    </ReactFlow>
+  );
+};
+
+export default Flow;
+
+
+index.css
+
+html,
+body {
+  margin: 0;
+  font-family: sans-serif;
+  box-sizing: border-box;
+}
+ 
+#app {
+  width: 100vw;
+  height: 100vh;
+}

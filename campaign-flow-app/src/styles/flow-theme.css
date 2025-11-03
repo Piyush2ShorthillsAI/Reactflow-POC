@@ -1,0 +1,179 @@
+/* React Flow Custom Theme */
+
+.react-flow {
+  --xy-background-color: #ffffff;
+  --xy-node-border-radius-default: 10px;
+  --xy-node-border-default: 1px solid #d1d5db;
+  --xy-node-boxshadow-default: 0 2px 8px rgba(0, 0, 0, 0.08);
+  --xy-handle-background-color-default: #ffffff;
+  --xy-handle-border-color-default: #9ca3af;
+}
+
+/* White dotted background */
+.react-flow__background {
+  background-color: #ffffff !important;
+}
+
+.react-flow__background-pattern {
+  fill: #d1d5db !important;
+}
+
+/* Custom node styling with rounded corners */
+.react-flow__node {
+  border-radius: var(--xy-node-border-radius-default);
+  border: var(--xy-node-border-default);
+  background-color: #ffffff;
+  box-shadow: var(--xy-node-boxshadow-default);
+  padding: 12px 16px;
+  font-size: 14px;
+  transition: all 0.2s ease;
+}
+
+.react-flow__node:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-color: #9ca3af;
+}
+
+.react-flow__node.selected {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Handle styling */
+.react-flow__handle {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--xy-handle-background-color-default);
+  border: 2px solid var(--xy-handle-border-color-default);
+  transition: all 0.2s ease;
+}
+
+.react-flow__handle:hover {
+  border-color: #3b82f6;
+  background-color: #dbeafe;
+  transform: scale(1.2);
+}
+
+.react-flow__handle-top {
+  top: -5px;
+}
+
+.react-flow__handle-bottom {
+  bottom: -5px;
+}
+
+/* Edge styling */
+.react-flow__edge-path {
+  stroke: #9ca3af;
+  stroke-width: 2;
+}
+
+.react-flow__edge.selected .react-flow__edge-path {
+  stroke: #3b82f6;
+}
+
+/* Custom button styling */
+.node-button {
+  background-color: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  width: 100%;
+  text-align: center;
+}
+
+.node-button:hover {
+  background-color: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
+}
+
+.node-button:active {
+  transform: translateY(0);
+}
+
+.node-button.add-action {
+  background-color: #10b981;
+}
+
+.node-button.add-action:hover {
+  background-color: #059669;
+}
+
+/* Campaign Start Header - Clean title styling */
+.campaign-start-header {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 8px 0;
+  min-width: 300px;
+}
+
+.campaign-start-header:hover {
+  box-shadow: none;
+  border: none;
+}
+
+/* Unified Node Style - All nodes use the same consistent styling */
+.simple-node {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 12px 16px;
+  min-width: 180px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.simple-node:hover {
+  border-color: #d1d5db;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+}
+
+/* Clickable nodes get pointer cursor */
+.simple-node.clickable {
+  cursor: pointer;
+}
+
+.simple-node.clickable:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.2);
+  transform: translateY(-1px);
+}
+
+/* Prevent dragging on interactive elements */
+.nodrag {
+  pointer-events: all;
+}
+
+/* Action buttons area styling */
+.react-flow__node-addActionNode {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.react-flow__node-addActionNode:hover {
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.react-flow__node-campaignStartNode {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.react-flow__node-campaignStartNode:hover {
+  box-shadow: none !important;
+  border: none !important;
+}
+
